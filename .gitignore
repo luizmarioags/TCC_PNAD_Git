@@ -1,0 +1,21 @@
+# R e RStudio
+.Rhistory
+.RData
+.Rproj.user/
+.Renviron
+*.Rproj
+Rplots.pdf
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Microdados (baixados do IBGE; ver dados/README.md)
+dados/zip_files/*
+dados/txt/*
+dados/parquet/*
+!dados/*/.gitkeep
+
+# Saídas de novas execuções (os números da monografia ficam em resultados/)
+outputs/

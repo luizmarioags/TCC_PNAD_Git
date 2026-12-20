@@ -118,7 +118,8 @@ ano. O coeficiente da renda passa a positivo (0,072) porque a variável inclui o
 
 Em dezembro de 2026, o arquivo de 2015 obtido do FTP do IBGE gerou uma base sem 8 das 27 UFs.
 Com outra cópia do arquivo, o Gini de 2015 volta a 0,5602 (publicado: 0,5601).
-`construir_bases.R` e `run.R` param se faltar alguma UF ou trimestre.
+`extrair_microdados.R` confere se o TXT saiu inteiro do ZIP, e `construir_bases.R` e `run.R`
+param se faltar alguma UF ou trimestre. Baixe 2015 pelo site (`dados/README.md`).
 
 ## 4. O que foi reconstruído
 

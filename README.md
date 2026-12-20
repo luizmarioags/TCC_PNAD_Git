@@ -50,6 +50,7 @@ desigualdade no Brasil. Decompõe o **índice de Gini** por fontes de renda, cal
 TCC_PNAD_Git/
 ├── instalar_pacotes.R      # Dependências (nenhum outro script instala nada)
 ├── baixar_microdados.R     # Etapa 0: download opcional dos ZIPs do IBGE
+├── extrair_microdados.R    # Etapa 0: extrai e confere os ZIPs baixados
 ├── construir_bases.R       # Etapa 1: ZIP/TXT -> um Parquet por ano
 ├── run.R                   # Etapas 2 a 11: tabelas, figuras, mapas e painel
 ├── conferir_focalizacao.R  # Qual linha de pobreza reproduz a Tabela 4.2
@@ -233,8 +234,9 @@ Rscript replot.R
 
 ```bash
 Rscript instalar_pacotes.R                 # uma única vez
-Rscript baixar_microdados.R                # ou baixe à mão; ver dados/README.md
-Rscript construir_bases.R                  # ZIP/TXT -> Parquet
+# baixe os ZIPs do IBGE para dados/zip_files/; o passo a passo está em dados/README.md
+Rscript extrair_microdados.R               # ZIP -> TXT
+Rscript construir_bases.R                  # TXT -> Parquet
 Rscript run.R                              # regras da monografia
 Rscript run.R --especificacao=corrigida    # regras corrigidas
 ```

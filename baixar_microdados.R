@@ -1,7 +1,8 @@
 #!/usr/bin/env Rscript
-# Baixa os ZIPs oficiais da PNAD Contínua anual para dados/zip_files/ (opcional).
+# Baixa os ZIPs oficiais da PNAD Contínua anual para dados/zip_files/ (opcional; o
+# caminho recomendado é baixar à mão pelo site, como explica dados/README.md).
 #
-#   Rscript baixar_microdados.R             # 2012 a 2024
+#   Rscript baixar_microdados.R             # 2012 a 2024, menos 2015
 #   Rscript baixar_microdados.R 2022 2023   # só os anos informados
 #
 # O IBGE republica os arquivos com outra data no nome. Se um download falhar,
@@ -17,7 +18,10 @@ REVISAO[["2015"]] <- "20251210"
 REVISAO[["2024"]] <- "20251119"
 
 anos <- as.integer(commandArgs(trailingOnly = TRUE))
-if (!length(anos)) anos <- config$anos
+if (!length(anos)) {
+  anos <- setdiff(config$anos, 2015)
+  aviso_log("2015 fica de fora: o arquivo baixado por aqui veio incompleto. Baixe à mão (dados/README.md).")
+}
 if (anyNA(anos) || !all(anos %in% config$anos)) stop("Informe anos entre 2012 e 2024.")
 options(timeout = 3600)
 falhas <- c()

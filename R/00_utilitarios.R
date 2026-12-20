@@ -75,6 +75,5 @@ conferir_cobertura <- function(ano, uf, trimestre) {
     stop("A base de ", ano, " está incompleta.",
          if (length(f_uf)) paste0(" UFs ausentes: ", paste(f_uf, collapse = ", "), "."),
          if (length(f_tri)) paste0(" Trimestres ausentes: ", paste(f_tri, collapse = ", "), "."),
-         " Apague o ZIP, o TXT e o Parquet desse ano, baixe de novo e rode: Rscript construir_bases.R ", ano,
-         ". Se a cópia do FTP vier incompleta, use outra versão do arquivo.", call. = FALSE)
+         " Baixe o ZIP de novo pelo site do IBGE (dados/README.md) e rode extrair_microdados.R e construir_bases.R com o ano ", ano, ".", call. = FALSE)
 }

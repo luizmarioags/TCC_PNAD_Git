@@ -32,19 +32,54 @@ achar_input <- function(ano, config) {
   f
 }
 
+padrao_microdados <- function(ano, config, extensao)
+  sprintf("^PNADC_%d_visita%d.*\\.%s$", ano, config$visitas[[as.character(ano)]], extensao)
+
+# Extrai o ZIP oficial do ano para dados/txt e confere se o TXT saiu inteiro. Havendo
+# mais de um ZIP, usa o de data mais recente no nome. Um TXT anterior vai para
+# dados/txt/antigos. Devolve NULL se não houver ZIP.
+extrair_ano <- function(ano, config) {
+  zips <- sort(list.files(config$dir_zip, padrao_microdados(ano, config, "zip"), full.names = TRUE, ignore.case = TRUE))
+  if (!length(zips)) return(NULL)
+  zip <- zips[length(zips)]
+  if (length(zips) > 1) aviso_log(ano, ": há ", length(zips), " ZIPs; usando ", basename(zip))
+  itens <- tryCatch(utils::unzip(zip, list = TRUE), error = function(e) NULL, warning = function(w) NULL)
+  itens <- itens[grepl("\\.txt$", itens$Name, ignore.case = TRUE), ]
+  if (is.null(itens) || nrow(itens) != 1)
+    stop(basename(zip), " está corrompido ou não traz um único TXT. Baixe de novo (veja dados/README.md).", call. = FALSE)
+
+  destino <- file.path(config$dir_txt, sub("\\.zip$", ".txt", basename(zip), ignore.case = TRUE))
+  atuais <- list.files(config$dir_txt, padrao_microdados(ano, config, "txt"), full.names = TRUE, ignore.case = TRUE)
+  if (identical(basename(atuais), basename(destino)) && file.size(destino) == itens$Length) {
+    aviso_log(basename(destino), " já extraído")
+    return(destino)
+  }
+  tmp <- file.path(config$dir_txt, "extraindo")
+  on.exit(unlink(tmp, recursive = TRUE))
+  dir.create(tmp, recursive = TRUE, showWarnings = FALSE)
+  aviso_log("Extraindo ", basename(zip))
+  novo <- tryCatch(utils::unzip(zip, files = itens$Name, exdir = tmp, junkpaths = TRUE), error = function(e) character())
+  if (length(novo) != 1 || !isTRUE(file.size(novo) == itens$Length))
+    stop("A extração de ", basename(zip), " ficou incompleta. Confira o espaço em disco, baixe de novo ",
+         "ou extraia o ZIP à mão para ", config$dir_txt, call. = FALSE)
+  if (length(atuais)) {
+    antigos <- file.path(config$dir_txt, "antigos")
+    dir.create(antigos, showWarnings = FALSE)
+    if (!all(file.rename(atuais, file.path(antigos, paste0(format(Sys.time(), "%Y%m%d_%H%M%S_"), basename(atuais))))))
+      stop("Não foi possível mover o TXT anterior de ", ano, ". Feche o arquivo e rode de novo.", call. = FALSE)
+    aviso_log("O TXT anterior de ", ano, " foi para ", antigos)
+  }
+  if (!file.rename(novo, destino)) stop("Não foi possível gravar ", destino, call. = FALSE)
+  destino
+}
+
 # Procura o TXT; se só houver o ZIP oficial, extrai antes.
 achar_txt <- function(ano, config) {
-  padrao <- sprintf("^PNADC_%d_visita%d.*\\.", ano, config$visitas[[as.character(ano)]])
-  txt <- list.files(config$dir_txt, pattern = paste0(padrao, "txt$"), full.names = TRUE)
-  if (!length(txt)) {
-    zip <- list.files(config$dir_zip, pattern = paste0(padrao, "zip$"), full.names = TRUE)
-    if (!length(zip))
-      stop("Microdados de ", ano, " não encontrados em dados/txt nem em dados/zip_files. ",
-           "Veja dados/README.md.", call. = FALSE)
-    aviso_log("Extraindo ", basename(zip[1]))
-    utils::unzip(zip[1], exdir = config$dir_txt)
-    txt <- list.files(config$dir_txt, pattern = paste0(padrao, "txt$"), full.names = TRUE)
-  }
+  txt <- list.files(config$dir_txt, padrao_microdados(ano, config, "txt"), full.names = TRUE, ignore.case = TRUE)
+  if (!length(txt)) txt <- extrair_ano(ano, config)
+  if (!length(txt))
+    stop("Microdados de ", ano, " não encontrados em dados/txt nem em dados/zip_files. ",
+         "Veja dados/README.md.", call. = FALSE)
   if (length(txt) != 1) stop("Esperava um único TXT para ", ano, " em ", config$dir_txt, call. = FALSE)
   txt
 }

@@ -67,6 +67,7 @@ importar_ano <- function(ano, config) {
                        col_types = paste(layout$tipo, collapse = ""),
                        na = c("", "NA", "."), trim_ws = TRUE, progress = FALSE)
   if (!all(d$Ano == as.character(ano))) stop("O TXT de ", ano, " contém outro ano.")
+  conferir_cobertura(ano, d$UF, d$Trimestre)
   d$ID_DOMICILIO <- paste0(d$UPA, d$V1008, d$V1014)
   d <- d[order(d$Trimestre, d$UF, d$UPA, d$V1008, d$V1014, d$V2003), ]
 

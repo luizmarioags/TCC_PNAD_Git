@@ -63,6 +63,18 @@ aplicar_especificacao <- function(config, nome = config$especificacao) {
     stop("Especificação desconhecida: ", nome, ". Use ",
          paste(names(ESPECIFICACOES), collapse = " ou "), ".", call. = FALSE)
   config[names(ESPECIFICACOES[[nome]])] <- ESPECIFICACOES[[nome]]
+  config <- utils::modifyList(config, REGRAS_POBREZA[[config$regra_pobreza]])
   config$especificacao <- nome
   config
+}
+
+# Um TXT cortado no download gera um ano sem parte das UFs, e nada mais avisa.
+conferir_cobertura <- function(ano, uf, trimestre) {
+  f_uf <- setdiff(as.character(UFS), as.character(uf)); f_tri <- setdiff(1:4, as.integer(trimestre))
+  if (length(f_uf) || length(f_tri))
+    stop("A base de ", ano, " está incompleta.",
+         if (length(f_uf)) paste0(" UFs ausentes: ", paste(f_uf, collapse = ", "), "."),
+         if (length(f_tri)) paste0(" Trimestres ausentes: ", paste(f_tri, collapse = ", "), "."),
+         " Apague o ZIP, o TXT e o Parquet desse ano, baixe de novo e rode: Rscript construir_bases.R ", ano,
+         ". Se a cópia do FTP vier incompleta, use outra versão do arquivo.", call. = FALSE)
 }

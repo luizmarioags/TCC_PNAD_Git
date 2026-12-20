@@ -1,20 +1,16 @@
 # ETAPA 5. Índice de Focalização (Seção 3.3, Equação 3.7).
 #
-# Segue o script original (tests/referencia/focalizacao_original.R); os testes
-# conferem que os dois dão os mesmos números. Há uma linha de pobreza por ano, e as
-# especificações diferem na regra dela:
+# É pobre quem tem renda per capita sem o Bolsa Família abaixo da linha do ano,
+# qualquer que seja o programa avaliado. Três regras para a linha:
 #
-#   "monografia": 60% do PERCENTIL 60 da renda sem o Bolsa Família. O script
-#                 pedia svyarpt(..., quantile = 0.6); o R entende `quantiles = 0.6`
-#                 e mantém percent = 0.6.
-#   "corrigida":  60% da MEDIANA da renda total (Seção 3.3).
-#
-# A unidade é o domicílio, na linha e nas taxas. Nas duas, é pobre quem tem renda per
-# capita sem o Bolsa Família abaixo da linha, qualquer que seja o programa avaliado,
-# como no original.
-
-# Três regras a comparar em focalizacao_regras.csv e painel_alternativas.csv. A terceira
-# é a que reproduz a Tabela 4.2 com os microdados (seção 3.6 das notas).
+#   percentil_60     percentil 60 da renda sem o Bolsa Família, sobre pessoas. É a que
+#                    reproduz a Tabela 4.2 (Rscript conferir_focalizacao.R). Usada na
+#                    especificação "monografia".
+#   texto            60% da mediana da renda total, sobre domicílios (Seção 3.3). Usada
+#                    na especificação "corrigida".
+#   script_original  60% do percentil 60, sobre domicílios: o que faz o script localizado
+#                    (tests/referencia/focalizacao_original.R), por chamar
+#                    svyarpt(..., quantile = 0.6). Não reproduz a Tabela 4.2.
 REGRAS_POBREZA <- list(
   script_original = list(linha_fracao = 0.6, linha_quantil = 0.6, linha_renda = "sem_bf", unidade_focalizacao = "domicilios"),
   texto           = list(linha_fracao = 0.6, linha_quantil = 0.5, linha_renda = "total",  unidade_focalizacao = "domicilios"),

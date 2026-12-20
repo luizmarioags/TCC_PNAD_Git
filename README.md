@@ -179,8 +179,8 @@ Como $`PE = 1 - PI`$ e $`NPE = 1 - NPI`$, com $`\alpha = 0{,}5`$ o índice se re
 $`PI - NPI`$.
 
 > A Tabela 4.2 usa outra linha: o próprio **percentil 60** da renda sem o benefício, ou
-> seja, são pobres os 60% de menor renda. A especificação `monografia` ainda segue o script
-> localizado (60% do percentil 60); a `corrigida`, o texto. Veja a seção 3.6 das [notas](docs/NOTAS_DE_REPLICACAO.md).
+> seja, são pobres os 60% de menor renda. A especificação `monografia` segue a tabela; a
+> `corrigida`, o texto. Veja a seção 3.6 das [notas](docs/NOTAS_DE_REPLICACAO.md).
 
 ### 6. Modelo em painel
 
@@ -253,7 +253,7 @@ diferença entre cada número calculado e o publicado.
 | Rubricas de renda até 2015 | incompletas | completas |
 | 4º trimestre de 2015 | sem renda fora do trabalho | com as rubricas novas |
 | Pensionistas e empregados domésticos | incluídos | excluídos |
-| Linha de pobreza da focalização | 60% do percentil 60 da renda sem BF, por ano | 60% da mediana da renda total, por ano |
+| Linha de pobreza da focalização | percentil 60 da renda sem BF, por ano | 60% da mediana da renda total, por ano |
 | Brasil como unidade do painel | sim (336 observações) | não (324) |
 | Renda do painel | transferências, sem aposentadorias | renda total, sem aposentadorias |
 
@@ -312,8 +312,8 @@ O conteúdo de cada arquivo está em [`resultados/README.md`](resultados/README.
 
 ## Limitações
 
-- **A Tabela 4.3 replica só em parte** (seção 1 das notas). O Gini e a decomposição
-  replicam; a focalização replica com a regra do percentil 60.
+- **A Tabela 4.3 replica só em parte** (seção 1 das notas). O Gini, a decomposição e a
+  focalização replicam.
 - **O efeito do IF depende da amostra** e perde a significância nos dados corrigidos (seção
   3.7 das notas).
 - **A linha de pobreza da Tabela 4.2 difere da descrita no texto** (seção 3.6 das notas).

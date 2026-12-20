@@ -19,16 +19,14 @@ ESPECIFICACOES <- list(
     excluir_nao_moradores = FALSE,              # pensionistas e empregados domésticos
     brasil_no_painel      = TRUE,               # "BR" entra como 28ª unidade
     renda_painel          = "transferencias",   # log da renda de transferências
-    linha_quantil         = 0.6,                # 60% do percentil 60 (script original)
-    linha_renda           = "sem_bf"            # renda que define a linha
+    regra_pobreza         = "percentil_60"      # a que reproduz a Tabela 4.2
   ),
   corrigida = list(
     harmonizacao          = "corrigida",        # soma as rubricas e trata o 4º tri/2015
     excluir_nao_moradores = TRUE,
     brasil_no_painel      = FALSE,              # só as 27 UFs
     renda_painel          = "total_sem_aposentadorias",
-    linha_quantil         = 0.5,                # 60% da mediana (Seção 3.3)
-    linha_renda           = "total"
+    regra_pobreza         = "texto"             # 60% da mediana (Seção 3.3)
   )
 )
 
@@ -39,8 +37,6 @@ config <- list(
   visitas       = setNames(ifelse(2012:2024 %in% 2020:2021, 5L, 1L), 2012:2024),
   peso          = "V1031",                      # peso usado na monografia
   alfa_if       = 0.5,                          # Equação 3.7
-  unidade_focalizacao = "domicilios",           # vale para a linha e as taxas; ou "pessoas"
-  linha_fracao  = 0.6,                          # o quantil da linha está nas especificações
   ano_mapa      = 2023L,                        # mapas isolados do Capítulo 4
   programa      = "bf",                         # programa das tabelas, figuras e painel
   programas_focalizacao = c("bf", "bpc", "ops", "aposentadorias"),

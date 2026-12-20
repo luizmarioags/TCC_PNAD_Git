@@ -3,7 +3,9 @@
 ler_domicilios <- function(ano, deflator, config) {
   arq <- arquivo_parquet(ano, config)
   if (!file.exists(arq)) stop("Falta ", basename(arq), ". Rode antes: Rscript construir_bases.R ", ano, call. = FALSE)
-  p <- preparar_pessoas(arrow::read_parquet(arq), ano, deflator, config)
+  bruto <- arrow::read_parquet(arq)
+  conferir_cobertura(ano, bruto$UF, bruto$Trimestre)
+  p <- preparar_pessoas(bruto, ano, deflator, config); rm(bruto)
   dom <- agregar_domicilios(p)
   aviso_log(ano, ": ", nrow(dom), " domicílios")
   list(pessoas = p, dom = dom)

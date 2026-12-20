@@ -27,7 +27,7 @@ número das Tabelas 4.1, 4.2, 4.3, A.2 e A.3.
 | 4º trimestre de 2015 | renda fora do trabalho fica ausente | lida nas rubricas novas (`V5001A2`...`V5008A2`) |
 | Pensionistas e empregados domésticos | entram na soma da renda | excluídos, como diz a Seção 3.1 |
 | Brasil no painel | entra como 28ª unidade | só as 27 UFs |
-| Linha de pobreza da focalização | 60% do percentil 60 da renda sem BF, por ano | 60% da mediana da renda total, por ano |
+| Linha de pobreza da focalização | percentil 60 da renda sem BF, por ano, sobre pessoas | 60% da mediana da renda total, por ano |
 | "Renda per capita sem aposentadorias" | só transferências, sem trabalho | renda total menos aposentadorias |
 
 ## 3. Problemas que afetam os números publicados
@@ -93,9 +93,9 @@ mesmo `pnad_design`, `svyarpt` daria uma linha única.
 
 **O script localizado não reproduz a Tabela 4.2.** Entre 16 regras testadas com
 os microdados, a mais próxima da tabela é o próprio percentil 60 da renda sem o Bolsa
-Família, sem multiplicar por 0,6, com linha e taxas sobre pessoas. O erro médio em *PI*
-é de 0,0002; com a regra do script, é de 0,04. Na Tabela 4.2, portanto, "pobres" são os 60% de menor renda. A especificação `monografia` ainda segue o
-script; os números com o percentil 60 estão em `focalizacao_regras.csv`.
+Família, sem multiplicar por 0,6, com linha e taxas sobre pessoas. O erro médio
+em *PI* é de 0,0002; com a regra do script, é de 0,04. A especificação `monografia` usa,
+portanto, o percentil 60: na Tabela 4.2, "pobres" são os 60% de menor renda.
 
 `Rscript conferir_focalizacao.R` calcula 16 combinações de regra e mostra qual fica mais
 perto da Tabela 4.2. `run.R` grava `focalizacao_regras.csv` e `painel_alternativas.csv` com
@@ -118,7 +118,7 @@ ano. O coeficiente da renda passa a positivo (0,072) porque a variável inclui o
 
 Em dezembro de 2026, o arquivo de 2015 obtido do FTP do IBGE gerou uma base sem 8 das 27 UFs.
 Com outra cópia do arquivo, o Gini de 2015 volta a 0,5602 (publicado: 0,5601).
-Confira se `painel_uf.csv` tem 336 linhas na especificação `monografia` e 324 na `corrigida`.
+`construir_bases.R` e `run.R` param se faltar alguma UF ou trimestre.
 
 ## 4. O que foi reconstruído
 

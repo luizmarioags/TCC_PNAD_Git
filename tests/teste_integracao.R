@@ -40,7 +40,7 @@ stopifnot(
   "as duas regras dão o mesmo BF em 2014" =
     abs(br(r$monografia, 2014, "bf") / br(r$corrigida, 2014, "bf") - 1) < 0.1,
   "cada especificação usa a sua regra de pobreza" =
-    isTRUE(all.equal(r$monografia$foc$IF, r$monografia$foc_regras$IF[r$monografia$foc_regras$regra == "script_original"])) &&
+    isTRUE(all.equal(r$monografia$foc$IF, r$monografia$foc_regras$IF[r$monografia$foc_regras$regra == "percentil_60"])) &&
     isTRUE(all.equal(r$corrigida$foc$IF, r$corrigida$foc_regras$IF[r$corrigida$foc_regras$regra == "texto"])),
   "G = soma das contribuições em todos os domínios" =
     max(abs(tapply(r$corrigida$dec$Contribuicao, interaction(r$corrigida$dec$Ano, r$corrigida$dec$nivel, r$corrigida$dec$regiao, r$corrigida$dec$UF, drop = TRUE), sum) -

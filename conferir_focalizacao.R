@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # Qual regra de linha de pobreza reproduz a Tabela 4.2? Calcula PI e NPI do Brasil
-# sob 8 regras e ordena pela distância aos números publicados. Exige os Parquets.
+# sob 16 regras e ordena pela distância aos números publicados. Exige os Parquets.
 #
 #   Rscript conferir_focalizacao.R
 #

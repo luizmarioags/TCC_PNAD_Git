@@ -57,3 +57,29 @@ ajuste_painel <- function(est) {
   r$Hausman_p <- unname(est$hausman$p.value)
   r
 }
+
+# O mesmo modelo de efeitos fixos sob outras escolhas: cada regra de pobreza, sem 2015,
+# sem 2020 e 2021, com efeitos de ano e com a outra variável de renda.
+alternativas_painel <- function(dec, foc_regras, controles, config) {
+  um <- function(regra, nome, d, x = REGRESSORES) {
+    m <- plm::plm(stats::reformulate(x, "Gini_Total"), data = plm::pdata.frame(d, index = c("UF", "Ano")),
+                  model = "within", effect = "individual")
+    ct <- lmtest::coeftest(m, vcov. = plm::vcovHC(m, type = "HC1", cluster = "group"))
+    v <- intersect(c("log_Renda_PC_Sem_Apos", "IF", "Coef_Concentracao"), rownames(ct))
+    data.frame(Regra_pobreza = regra, Variante = nome, N = stats::nobs(m), Variavel = v,
+               Coeficiente = ct[v, 1], Erro_Padrao = ct[v, 2], p_valor = ct[v, 4], row.names = NULL)
+  }
+  sem <- function(d, anos) d[!d$Ano %in% anos, ]
+  com_ano <- c(REGRESSORES, "factor(Ano)")
+  outra <- setdiff(c("transferencias", "total_sem_aposentadorias"), config$renda_painel)
+  do.call(rbind, lapply(unique(foc_regras$regra), function(r) {
+    foc <- foc_regras[foc_regras$regra == r, ]
+    d <- montar_painel(dec, foc, controles, config)
+    rbind(um(r, "base", d),
+          um(r, "sem 2015", sem(d, 2015)),
+          um(r, "sem 2020 e 2021", sem(d, 2020:2021)),
+          um(r, "com efeitos de ano", d, com_ano),
+          um(r, "com efeitos de ano, sem 2020 e 2021", sem(d, 2020:2021), com_ano),
+          um(r, paste("renda:", outra), montar_painel(dec, foc, controles, utils::modifyList(config, list(renda_painel = outra)))))
+  }))
+}

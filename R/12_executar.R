@@ -23,11 +23,13 @@ executar <- function(config, saida) {
   dec <- junta("dec"); controles <- junta("controles"); dom <- junta("dom"); rm(anos)
   foc_prog <- focalizar_dominios(dom, config, union(config$programa, config$programas_focalizacao))
   foc <- foc_prog[foc_prog$programa == config$programa, ]
+  foc_regras <- focalizar_regras(dom, config)
   curvas <- curvas_concentracao(dom); rm(dom)
 
   gravar_csv(dec, file.path(tab, "decomposicao_gini.csv"))
   gravar_csv(foc, file.path(tab, "focalizacao.csv"))
   gravar_csv(foc_prog, file.path(tab, "focalizacao_programas.csv"))
+  gravar_csv(foc_regras, file.path(tab, "focalizacao_regras.csv"))
   gravar_csv(controles, file.path(tab, "controles.csv"))
   gravar_csv(curvas, file.path(tab, "curvas_concentracao.csv"))
 
@@ -53,6 +55,7 @@ executar <- function(config, saida) {
   sens <- analisar_sensibilidade(est)
   gravar_csv(coefs, file.path(tab, "painel_coeficientes.csv"))
   gravar_csv(ajuste, file.path(tab, "painel_ajuste.csv"))
+  gravar_csv(alternativas_painel(dec, foc_regras, controles, config), file.path(tab, "painel_alternativas.csv"))
   gravar_csv(sens$rv, file.path(tab, "valores_robustez.csv"))
   tabela_painel(coefs, ajuste, file.path(tab, "tabela_4_3.tex"))
   tabela_robustez(sens$rv, file.path(tab, "tabela_4_4.tex"))
@@ -60,7 +63,7 @@ executar <- function(config, saida) {
   figura_sensibilidade(sens, fig, config)
   comparar_publicado(dec_br, foc_br, coefs, config, tab)
   writeLines(utils::capture.output(utils::sessionInfo()), file.path(saida, "sessionInfo.txt"))
-  invisible(list(dec = dec, foc = foc, painel = painel, est = est, sens = sens))
+  invisible(list(dec = dec, foc = foc, foc_regras = foc_regras, painel = painel, est = est, sens = sens))
 }
 
 # Diferença entre o que acabou de ser calculado e o que saiu na monografia.

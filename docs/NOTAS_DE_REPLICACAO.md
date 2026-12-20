@@ -2,7 +2,7 @@
 
 O que foi possível confirmar, o que foi reconstruído e onde o código, o texto e os
 números publicados não coincidem. Este pacote foi montado a partir dos scripts de
-trabalho da monografia; nada aqui foi executado com os microdados reais.
+trabalho da monografia. As seções 1 e 3.1 trazem o que já foi conferido com os microdados.
 
 ## 1. O que foi testado
 
@@ -12,11 +12,11 @@ trabalho da monografia; nada aqui foi executado com os microdados reais.
 | Caminho completo, do TXT aos mapas, com microdados fictícios (`tests/teste_integracao.R`) | passa nas duas especificações |
 | Identidades das tabelas publicadas (participações somam 1; G = Σ φC; IF = PI − NPI) | passam |
 | Figuras 4.1b, 4.3, 4.6, 4.7 e 4.8 refeitas a partir dos números publicados (`replot.R`) | mesmas séries da monografia |
-| Resultados com os microdados reais | **não testado** |
+| Gini e decomposição com os microdados (Tabelas 4.1, A.2 e A.3) | replicam: diferença máxima de 0,0014 no Gini e 0,0009 nas participações |
+| Focalização e painel com os microdados (Tabelas 4.2 e 4.3) | **a conferir** com a regra de pobreza atual; veja a seção 3.6 |
 
-Depois da primeira execução com os microdados, veja
-`outputs/monografia/tabelas/comparacao_com_publicado.csv`, que lista a diferença para
-cada número das Tabelas 4.1, 4.2, 4.3, A.2 e A.3.
+`outputs/monografia/tabelas/comparacao_com_publicado.csv` lista a diferença para cada
+número das Tabelas 4.1, 4.2, 4.3, A.2 e A.3.
 
 ## 2. As duas especificações
 
@@ -43,8 +43,9 @@ trimestre), a das aposentadorias cai de 0,1564 para 0,1293, e *PI* cai de 0,3290
 0,2278. Em 2016 as séries voltam.
 
 Consequência: o pico do Gini em 2015 (0,5601), o salto dos erros de exclusão naquele
-ano e as variações 2014–2015 e 2015–2016 das Figuras 4.6 e 4.7 refletem, ao menos em
-parte, essa falha. O ano também entra no painel da Tabela 4.3.
+ano e as variações 2014–2015 e 2015–2016 das Figuras 4.6 e 4.7 vêm dessa falha. Na
+especificação `corrigida`, o Gini de 2015 é 0,5309, abaixo do de 2014 (0,5316), e sobe para
+0,5471 em 2016. A série oficial do IBGE faz o mesmo caminho: 0,524 em 2015 e 0,537 em 2016. O ano também entra no painel da Tabela 4.3.
 
 ### 3.2. Rubricas incompletas de 2012 a 2015
 
@@ -90,8 +91,17 @@ autor. A função só faz isso se receber o desenho de um ano por vez: com vári
 mesmo `pnad_design`, `svyarpt` daria uma linha única.
 
 Uma linha mais alta classifica mais domicílios como pobres, o que altera *PI*, *NPI*,
-*IF* e o painel. `Rscript conferir_focalizacao.R` calcula 8 combinações de regra com os
-microdados e mostra qual fica mais perto da Tabela 4.2.
+*IF* e o painel.
+
+**A Tabela 4.2 aponta para uma terceira regra.** Varrendo a linha de 2012 a 2024 com os
+microdados, o melhor ajuste a *PI* e *NPI* publicados usa a renda sem o Bolsa Família, taxas
+sobre pessoas e uma linha que deixa 60,0% das pessoas abaixo dela em todos os anos (de 59,96%
+a 60,18%), com erro máximo de 0,0005. É o próprio percentil 60, sem multiplicar por 0,6. O
+script localizado pode, portanto, não ser a versão exata que gerou a tabela.
+
+`Rscript conferir_focalizacao.R` calcula 16 combinações de regra e mostra qual fica mais
+perto da Tabela 4.2. `run.R` grava `focalizacao_regras.csv` e `painel_alternativas.csv` com
+as três regras: a do script, a do texto e a do percentil 60.
 
 ## 4. O que foi reconstruído
 

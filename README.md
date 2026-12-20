@@ -51,7 +51,7 @@ TCC_PNAD_Git/
 ├── baixar_microdados.R     # Etapa 0: download opcional dos ZIPs do IBGE
 ├── construir_bases.R       # Etapa 1: ZIP/TXT -> um Parquet por ano
 ├── run.R                   # Etapas 2 a 11: tabelas, figuras, mapas e painel
-├── conferir_focalizacao.R # Qual linha de pobreza reproduz a Tabela 4.2
+├── conferir_focalizacao.R  # Qual linha de pobreza reproduz a Tabela 4.2
 ├── replot.R                # Refaz tabelas e figuras nacionais sem microdados
 ├── config/config.R         # Caminhos, anos e especificações
 ├── R/
@@ -179,6 +179,7 @@ $`PI - NPI`$.
 
 > O script original usa outra linha: 60% do **percentil 60** da renda sem o benefício, e
 > não 60% da mediana. A especificação `monografia` segue o script; a `corrigida`, o texto.
+> Os números da Tabela 4.2 apontam para uma terceira, o próprio percentil 60.
 > Veja a seção 3.6 das [notas](docs/NOTAS_DE_REPLICACAO.md).
 
 ### 6. Modelo em painel
@@ -311,8 +312,8 @@ O conteúdo de cada arquivo está em [`resultados/README.md`](resultados/README.
 
 ## Limitações
 
-- **O pacote ainda não foi executado com os microdados reais.** Foi testado de ponta a
-  ponta com dados fictícios, e as identidades foram conferidas nas tabelas publicadas.
+- **Só o Gini e a decomposição foram conferidos com os microdados**, e replicam. A
+  focalização e o painel ainda precisam ser conferidos com a regra de pobreza atual.
 - **A linha de pobreza do script difere da do texto**, e falta conferir qual delas
   reproduz a Tabela 4.2 (`Rscript conferir_focalizacao.R`).
 - **O painel mede associações.** Os efeitos fixos não eliminam fatores que mudam no tempo

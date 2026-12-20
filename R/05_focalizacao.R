@@ -13,6 +13,13 @@
 # capita sem o Bolsa Família abaixo da linha, qualquer que seja o programa avaliado,
 # como no original.
 
+# Três regras a comparar em focalizacao_regras.csv e painel_alternativas.csv. A terceira
+# é a que reproduz a Tabela 4.2 com os microdados (seção 3.6 das notas).
+REGRAS_POBREZA <- list(
+  script_original = list(linha_fracao = 0.6, linha_quantil = 0.6, linha_renda = "sem_bf", unidade_focalizacao = "domicilios"),
+  texto           = list(linha_fracao = 0.6, linha_quantil = 0.5, linha_renda = "total",  unidade_focalizacao = "domicilios"),
+  percentil_60    = list(linha_fracao = 1,   linha_quantil = 0.6, linha_renda = "sem_bf", unidade_focalizacao = "pessoas"))
+
 renda_sem_bf <- function(dom) dom$pc_total - dom$pc_bf
 
 linha_pobreza <- function(dom, config) {
@@ -59,9 +66,12 @@ focalizar_dominios <- function(dom, config, programas = config$programa) {
   r
 }
 
+focalizar_regras <- function(dom, config) do.call(rbind, lapply(names(REGRAS_POBREZA), function(r)
+  cbind(regra = r, focalizar_dominios(dom, utils::modifyList(config, REGRAS_POBREZA[[r]])))))
+
 # Compara PI e NPI do Brasil com a Tabela 4.2 sob todas as combinações de regra.
 comparar_regras_focalizacao <- function(dom, publicado, config) {
-  g <- expand.grid(linha_quantil = c(0.6, 0.5),
+  g <- expand.grid(linha_fracao = c(0.6, 1), linha_quantil = c(0.6, 0.5),
                    linha_renda = c("sem_bf", "total"), unidade = c("domicilios", "pessoas"),
                    stringsAsFactors = FALSE)
   anos <- sort(unique(dom$Ano))
@@ -69,7 +79,7 @@ comparar_regras_focalizacao <- function(dom, publicado, config) {
   recebe <- dom$pc_bf > 0
   erros <- lapply(seq_len(nrow(g)), function(k) {
     cfg <- config
-    cfg[c("linha_quantil", "linha_renda")] <- g[k, 1:2]
+    cfg[c("linha_fracao", "linha_quantil", "linha_renda")] <- g[k, 1:3]
     cfg$unidade_focalizacao <- g$unidade[k]
     pobre <- renda_sem_bf(dom) < linhas_por_domicilio(dom, cfg)
     peso <- if (g$unidade[k] == "pessoas") dom$peso_pessoas else dom$peso

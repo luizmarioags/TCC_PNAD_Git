@@ -48,6 +48,10 @@ ds <- dom_teste(2012, 300); np <- sample(1:5, 300, TRUE); ds$peso_pessoas <- ds$
 dp <- ds[rep(1:300, np), ]; dp$peso_pessoas <- dp$peso_pessoas / rep(np, np)
 ok("Domicílio com peso n*w equivale a n pessoas com peso w", perto(decompor_gini(ds)$Contribuicao, decompor_gini(dp)$Contribuicao))
 ok("Mediana ponderada", quantil_pond(c(1, 2, 3), c(1, 1, 5)) == 3)
+dq <- data.frame(Ano = 2012, peso = 1, peso_pessoas = 1, pc_bf = 0, pc_total = as.numeric(1:1000))
+linha_regra <- function(r) linha_pobreza(dq, utils::modifyList(config, REGRAS_POBREZA[[r]]))
+ok("As três regras de pobreza dão a linha esperada",
+   perto(vapply(names(REGRAS_POBREZA), linha_regra, 0), c(0.6 * 600, 0.6 * 500, 600)))
 # A regra "monografia" tem de dar os números do script original, por UF, ano e programa.
 if (all(vapply(c("survey", "convey", "dplyr", "tidyr"), requireNamespace, NA, quietly = TRUE))) {
   g <- do.call(rbind, lapply(2012:2014, function(a) dom_teste(a, 2700)))

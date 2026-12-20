@@ -13,7 +13,8 @@ trabalho da monografia. As seções 1 e 3.1 trazem o que já foi conferido com o
 | Identidades das tabelas publicadas (participações somam 1; G = Σ φC; IF = PI − NPI) | passam |
 | Figuras 4.1b, 4.3, 4.6, 4.7 e 4.8 refeitas a partir dos números publicados (`replot.R`) | mesmas séries da monografia |
 | Gini e decomposição com os microdados (Tabelas 4.1, A.2 e A.3) | replicam: diferença máxima de 0,0014 no Gini e 0,0009 nas participações |
-| Focalização e painel com os microdados (Tabelas 4.2 e 4.3) | **a conferir** com a regra de pobreza atual; veja a seção 3.6 |
+| Focalização com os microdados (Tabela 4.2) | replica com a linha no percentil 60 (seção 3.6): erro máximo de 0,0007 em *PI* e *NPI* |
+| Painel com os microdados (Tabela 4.3) | replica em parte: renda e concentração próximas; IF de −0,036 (publicado: −0,053); controles de educação e jovens diferentes, sem causa identificada |
 
 `outputs/monografia/tabelas/comparacao_com_publicado.csv` lista a diferença para cada
 número das Tabelas 4.1, 4.2, 4.3, A.2 e A.3.
@@ -90,18 +91,34 @@ renda total. Nas duas especificações a linha é calculada em cada ano, como in
 autor. A função só faz isso se receber o desenho de um ano por vez: com vários anos no
 mesmo `pnad_design`, `svyarpt` daria uma linha única.
 
-Uma linha mais alta classifica mais domicílios como pobres, o que altera *PI*, *NPI*,
-*IF* e o painel.
-
-**A Tabela 4.2 aponta para uma terceira regra.** Varrendo a linha de 2012 a 2024 com os
-microdados, o melhor ajuste a *PI* e *NPI* publicados usa a renda sem o Bolsa Família, taxas
-sobre pessoas e uma linha que deixa 60,0% das pessoas abaixo dela em todos os anos (de 59,96%
-a 60,18%), com erro máximo de 0,0005. É o próprio percentil 60, sem multiplicar por 0,6. O
-script localizado pode, portanto, não ser a versão exata que gerou a tabela.
+**O script localizado não reproduz a Tabela 4.2.** Entre 16 regras testadas com
+os microdados, a mais próxima da tabela é o próprio percentil 60 da renda sem o Bolsa
+Família, sem multiplicar por 0,6, com linha e taxas sobre pessoas. O erro médio em *PI*
+é de 0,0002; com a regra do script, é de 0,04. Na Tabela 4.2, portanto, "pobres" são os 60% de menor renda. A especificação `monografia` ainda segue o
+script; os números com o percentil 60 estão em `focalizacao_regras.csv`.
 
 `Rscript conferir_focalizacao.R` calcula 16 combinações de regra e mostra qual fica mais
 perto da Tabela 4.2. `run.R` grava `focalizacao_regras.csv` e `painel_alternativas.csv` com
 as três regras: a do script, a do texto e a do percentil 60.
+
+### 3.7. O efeito do IF no painel não resiste às correções
+
+| Coeficiente do IF (efeitos fixos) | `monografia`, percentil 60 | `corrigida`, texto | `corrigida`, percentil 60 |
+|---|---|---|---|
+| Base | −0,036 (p = 0,04) | −0,023 (p = 0,27) | 0,003 (p = 0,92) |
+| Sem 2015 | 0,015 (p = 0,49) | −0,022 (p = 0,28) | 0,002 (p = 0,95) |
+| Sem 2020 e 2021 | −0,066 (p = 0,09) | −0,094 (p = 0,001) | −0,059 (p = 0,13) |
+| Com efeitos de ano | 0,024 (p = 0,31) | 0,044 (p = 0,10) | 0,031 (p = 0,33) |
+
+Na especificação `monografia`, a significância vem só de 2015, ano com a falha da seção 3.1.
+Na `corrigida`, o IF só é significativo sem 2020 e 2021, e o sinal se inverte com efeitos de
+ano. O coeficiente da renda passa a positivo (0,072) porque a variável inclui o trabalho.
+
+### 3.8. Arquivo de 2015 incompleto
+
+Em dezembro de 2026, o arquivo de 2015 obtido do FTP do IBGE gerou uma base sem 8 das 27 UFs.
+Com outra cópia do arquivo, o Gini de 2015 volta a 0,5602 (publicado: 0,5601).
+Confira se `painel_uf.csv` tem 336 linhas na especificação `monografia` e 324 na `corrigida`.
 
 ## 4. O que foi reconstruído
 

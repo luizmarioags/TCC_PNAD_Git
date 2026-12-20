@@ -14,6 +14,7 @@ desigualdade no Brasil. Decompõe o **índice de Gini** por fontes de renda, cal
 > 0,512 em 2024. O Bolsa Família é a fonte mais progressiva em todos os anos, embora não
 > passe de 2,2% da renda total. No painel, cada 0,1 ponto a mais no Índice de Focalização
 > está associado a um Gini 0,005 menor (coeficiente −0,053; erro-padrão 0,017).
+> Com os dados corrigidos, essa associação não é significativa (−0,023; erro-padrão 0,021).
 
 > **Antes de usar os números de 2012 a 2015:** a revisão do código encontrou uma falha na
 > leitura das rendas do 4º trimestre de 2015 e rubricas incompletas de 2012 a 2015. O pico
@@ -177,10 +178,9 @@ IF = \alpha\,(PI - PE) + (1-\alpha)\,(NPE - NPI), \qquad \alpha = 0{,}5
 Como $`PE = 1 - PI`$ e $`NPE = 1 - NPI`$, com $`\alpha = 0{,}5`$ o índice se reduz a
 $`PI - NPI`$.
 
-> O script original usa outra linha: 60% do **percentil 60** da renda sem o benefício, e
-> não 60% da mediana. A especificação `monografia` segue o script; a `corrigida`, o texto.
-> Os números da Tabela 4.2 apontam para uma terceira, o próprio percentil 60.
-> Veja a seção 3.6 das [notas](docs/NOTAS_DE_REPLICACAO.md).
+> A Tabela 4.2 usa outra linha: o próprio **percentil 60** da renda sem o benefício, ou
+> seja, são pobres os 60% de menor renda. A especificação `monografia` ainda segue o script
+> localizado (60% do percentil 60); a `corrigida`, o texto. Veja a seção 3.6 das [notas](docs/NOTAS_DE_REPLICACAO.md).
 
 ### 6. Modelo em painel
 
@@ -312,10 +312,11 @@ O conteúdo de cada arquivo está em [`resultados/README.md`](resultados/README.
 
 ## Limitações
 
-- **Só o Gini e a decomposição foram conferidos com os microdados**, e replicam. A
-  focalização e o painel ainda precisam ser conferidos com a regra de pobreza atual.
-- **A linha de pobreza do script difere da do texto**, e falta conferir qual delas
-  reproduz a Tabela 4.2 (`Rscript conferir_focalizacao.R`).
+- **A Tabela 4.3 replica só em parte** (seção 1 das notas). O Gini e a decomposição
+  replicam; a focalização replica com a regra do percentil 60.
+- **O efeito do IF depende da amostra** e perde a significância nos dados corrigidos (seção
+  3.7 das notas).
+- **A linha de pobreza da Tabela 4.2 difere da descrita no texto** (seção 3.6 das notas).
 - **O painel mede associações.** Os efeitos fixos não eliminam fatores que mudam no tempo
   dentro de cada UF, e o modelo não inclui efeitos de ano.
 - **O IF e a concentração vêm da mesma pesquisa que o Gini**, o que pode gerar correlação

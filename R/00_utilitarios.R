@@ -38,12 +38,12 @@ soma_na <- function(...) {
 
 media_pond <- function(x, w) sum(x * w, na.rm = TRUE) / sum(w[!is.na(x)])
 
-# Menor valor cuja participação acumulada no peso alcança 50%.
-mediana_pond <- function(x, w) {
+# Menor valor cuja participação acumulada no peso alcança p.
+quantil_pond <- function(x, w, p = 0.5) {
   ok <- !is.na(x) & !is.na(w)
   x <- x[ok]; w <- w[ok]
   o <- order(x)
-  x[o][which(cumsum(w[o]) >= sum(w) / 2)[1]]
+  x[o][which(cumsum(w[o]) >= p * sum(w))[1]]
 }
 
 # Número no padrão brasileiro para as tabelas em LaTeX.

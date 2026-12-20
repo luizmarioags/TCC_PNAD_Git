@@ -3,7 +3,7 @@
 obrigatorios <- c("readr", "arrow", "readxl", "plm", "lmtest", "sensemakr", "ggplot2")
 opcionais <- c("sf", "geobr",                    # mapas
                "performance", "see", "qqplotr", "patchwork",  # Figura 4.13
-               "survey", "convey")               # conferência do Gini nos testes
+               "survey", "convey", "dplyr", "tidyr")  # conferências nos testes
 options(repos = c(CRAN = "https://cloud.r-project.org"), timeout = 600)
 faltam <- function(p) p[!vapply(p, requireNamespace, logical(1), quietly = TRUE)]
 novos <- faltam(c(obrigatorios, opcionais))

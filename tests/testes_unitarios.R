@@ -41,13 +41,36 @@ ok("Efeitos composição e concentração somam a variação do Gini", perto(t$E
 
 # Focalização
 d <- data.frame(peso = c(1, 1, 2, 4), pc_bf = c(50, 0, 0, 10), pc_total = c(60, 20, 500, 900))
-f <- focalizar(d, "bf", linha = 100)
+f <- focalizar(d$pc_total - d$pc_bf < 100, d$pc_bf > 0, d$peso)
 ok("PI e NPI conferem com a conta à mão", perto(c(f$PI, f$NPI), c(1 / 2, 4 / 6)))
 ok("Com alfa = 0,5, IF é igual a PI - NPI", perto(f$IF, f$PI - f$NPI))
 ds <- dom_teste(2012, 300); np <- sample(1:5, 300, TRUE); ds$peso_pessoas <- ds$peso_pessoas * np
 dp <- ds[rep(1:300, np), ]; dp$peso_pessoas <- dp$peso_pessoas / rep(np, np)
 ok("Domicílio com peso n*w equivale a n pessoas com peso w", perto(decompor_gini(ds)$Contribuicao, decompor_gini(dp)$Contribuicao))
-ok("Mediana ponderada", mediana_pond(c(1, 2, 3), c(1, 1, 5)) == 3)
+ok("Mediana ponderada", quantil_pond(c(1, 2, 3), c(1, 1, 5)) == 3)
+# A regra "monografia" tem de dar os números do script original, por UF, ano e programa.
+if (all(vapply(c("survey", "convey", "dplyr", "tidyr"), requireNamespace, NA, quietly = TRUE))) {
+  g <- do.call(rbind, lapply(2012:2014, function(a) dom_teste(a, 2700)))
+  g$UF <- rep(UFS, length.out = nrow(g)); g$regiao <- regiao_da_uf(g$UF); g$rural <- FALSE
+  g$peso <- runif(nrow(g), 1, 9)
+  progs <- c(recebe_bf = "bf", recebe_bpc = "bpc", recebe_ops = "ops", recebe_aposentadoria = "aposentadorias")
+  for (z in names(progs)) g[[z]] <- as.numeric(g[[paste0("pc_", progs[[z]])]] > 0)
+  g$renda_total_efe_pc_anual_sem_bf <- g$pc_total - g$pc_bf
+  amb <- new.env(parent = globalenv())
+  for (z in c("survey", "convey", "dplyr", "tidyr")) for (o in getNamespaceExports(z))
+    if (!exists(o, amb, inherits = FALSE)) assign(o, getExportedValue(z, o), amb)
+  source(file.path(repo, "tests", "referencia", "focalizacao_original.R"), local = amb, encoding = "UTF-8")
+  # Um desenho por ano: a linha de pobreza é anual.
+  velho <- do.call(rbind, lapply(split(g, g$Ano), function(x) {
+    des <- convey::convey_prep(survey::svydesign(~1, weights = ~peso, data = x))
+    as.data.frame(amb$calcular_focalizacao_multiplos(des, names(progs)))
+  }))
+  novo <- focalizar_dominios(g, aplicar_especificacao(config, "monografia"), unname(progs))
+  novo <- novo[novo$nivel == "UF", ]
+  m <- match(paste(progs[velho$programa], velho$Ano, velho$UF), paste(novo$programa, novo$Ano, novo$UF))
+  ok("Focalização igual à do script original (324 combinações)",
+     nrow(velho) == 324 && !anyNA(m) && perto(as.matrix(velho[c("PI", "NPI", "IF")]), as.matrix(novo[m, c("PI", "NPI", "IF")])))
+}
 
 # Harmonização das rubricas
 nomes <- c(VARS_RENDA_ATE_2015, VARS_RENDA_APOS_2015, "VD4020")

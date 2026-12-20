@@ -13,7 +13,7 @@ cada script aproveitado e o que foi retirado.
 | `Gini_Decomp_Hoffman_Region.R`, `decomp_gini_hofmann.R`, `gini.R` | `R/03_decomposicao_gini.R`, `R/06_controles.R` |
 | `decomp_gini_hofmann.R` (variação), `processar_uf.R` | `R/04_variacao_gini.R` |
 | `calcula_curva_conc_inc.R`, `calcula_curva_concentracao.R` | `R/03_decomposicao_gini.R` |
-| *(não existia)* | `R/05_focalizacao.R` |
+| script de focalização, localizado depois (`tests/referencia/focalizacao_original.R`) | `R/05_focalizacao.R` |
 | `modelos_econometricos_final.R`, `hausmann_2.R` | `R/07_painel.R` |
 | `sensitive_analysis.R` | `R/08_sensibilidade.R` |
 | `tabela_gini.R`, `tabela_stargazer_2.R`, `foc_table.R` | `R/09_tabelas.R` |

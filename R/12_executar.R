@@ -1,14 +1,18 @@
 # Encadeia as etapas 2 a 11 para uma especificação.
 
-processar_ano <- function(ano, deflator, config) {
+ler_domicilios <- function(ano, deflator, config) {
   arq <- arquivo_parquet(ano, config)
   if (!file.exists(arq)) stop("Falta ", basename(arq), ". Rode antes: Rscript construir_bases.R ", ano, call. = FALSE)
   p <- preparar_pessoas(arrow::read_parquet(arq), ano, deflator, config)
   dom <- agregar_domicilios(p)
   aviso_log(ano, ": ", nrow(dom), " domicílios")
-  list(dec = decompor_dominios(dom), foc = focalizar_dominios(dom, config),
-       controles = controles_dominios(p, dom),
-       dom = dom[c("Ano", "peso_pessoas", "pc_total", paste0("pc_", FONTES))])
+  list(pessoas = p, dom = dom)
+}
+
+processar_ano <- function(ano, deflator, config) {
+  d <- ler_domicilios(ano, deflator, config)
+  list(dec = decompor_dominios(d$dom), controles = controles_dominios(d$pessoas, d$dom),
+       dom = d$dom[c("Ano", "UF", "regiao", "rural", "peso", "peso_pessoas", "pc_total", paste0("pc_", FONTES))])
 }
 
 executar <- function(config, saida) {
@@ -16,11 +20,14 @@ executar <- function(config, saida) {
   deflator <- ler_deflator(config$deflator)
   anos <- lapply(config$anos, function(a) { r <- processar_ano(a, deflator, config); gc(); r })
   junta <- function(x) { r <- do.call(rbind, lapply(anos, `[[`, x)); rownames(r) <- NULL; r }
-  dec <- junta("dec"); foc <- junta("foc"); controles <- junta("controles")
-  curvas <- curvas_concentracao(junta("dom")); rm(anos)
+  dec <- junta("dec"); controles <- junta("controles"); dom <- junta("dom"); rm(anos)
+  foc_prog <- focalizar_dominios(dom, config, union(config$programa, config$programas_focalizacao))
+  foc <- foc_prog[foc_prog$programa == config$programa, ]
+  curvas <- curvas_concentracao(dom); rm(dom)
 
   gravar_csv(dec, file.path(tab, "decomposicao_gini.csv"))
   gravar_csv(foc, file.path(tab, "focalizacao.csv"))
+  gravar_csv(foc_prog, file.path(tab, "focalizacao_programas.csv"))
   gravar_csv(controles, file.path(tab, "controles.csv"))
   gravar_csv(curvas, file.path(tab, "curvas_concentracao.csv"))
 

@@ -26,6 +26,7 @@ cada número das Tabelas 4.1, 4.2, 4.3, A.2 e A.3.
 | 4º trimestre de 2015 | renda fora do trabalho fica ausente | lida nas rubricas novas (`V5001A2`...`V5008A2`) |
 | Pensionistas e empregados domésticos | entram na soma da renda | excluídos, como diz a Seção 3.1 |
 | Brasil no painel | entra como 28ª unidade | só as 27 UFs |
+| Linha de pobreza da focalização | 60% do percentil 60 da renda sem BF, por ano | 60% da mediana da renda total, por ano |
 | "Renda per capita sem aposentadorias" | só transferências, sem trabalho | renda total menos aposentadorias |
 
 ## 3. Problemas que afetam os números publicados
@@ -76,12 +77,30 @@ coeficiente de −0,032 refere-se, portanto, à renda de transferências.
 - Os gráficos da Figura 4.14 partem de coeficientes −0,033, −0,064 e −0,050; a Tabela
   4.3 tem −0,032, −0,053 e −0,039. A figura veio de outra rodada do modelo.
 
+### 3.6. A linha de pobreza não é 60% da mediana
+
+O script de focalização chama `svyarpt(~renda_base, design, quantile = 0.6)`. A função do
+`convey` tem dois argumentos: `quantiles` (padrão 0,5) e `percent` (padrão 0,6). O R
+completa `quantile` para `quantiles`, e a linha vira 60% do percentil 60. Para 60% da
+mediana bastaria `svyarpt(~renda_base, design)`.
+
+Há outra diferença para a Seção 3.3: a linha sai da renda **sem** o Bolsa Família, não da
+renda total. Nas duas especificações a linha é calculada em cada ano, como informou o
+autor. A função só faz isso se receber o desenho de um ano por vez: com vários anos no
+mesmo `pnad_design`, `svyarpt` daria uma linha única.
+
+Uma linha mais alta classifica mais domicílios como pobres, o que altera *PI*, *NPI*,
+*IF* e o painel. `Rscript conferir_focalizacao.R` calcula 8 combinações de regra com os
+microdados e mostra qual fica mais perto da Tabela 4.2.
+
 ## 4. O que foi reconstruído
 
-**Focalização.** Nenhum script do repositório original calculava *PI*, *PE*, *NPI*,
-*NPE* e *IF*: todos liam o objeto `focalizacao_uf` já pronto. `R/05_focalizacao.R` foi
-reescrito a partir da Seção 3.3. A linha nacional única, a mediana calculada sobre
-pessoas e a taxa calculada sobre domicílios são escolhas de leitura do texto.
+**Focalização.** O script original calcula só as UFs e recebe prontos o objeto
+`pnad_design` e as variáveis `recebe_*`, cuja criação não foi localizada. Segundo o autor,
+a unidade é o domicílio e a linha é anual. O pacote supõe ainda que o domicílio recebe o
+benefício quando algum morador recebe.
+Brasil e regiões usam a mesma linha das UFs. Nessas condições,
+`tests/testes_unitarios.R` confirma que os resultados são iguais aos do script.
 
 **Unidade do Gini.** O script de extração mais recente agregava uma linha por
 domicílio, mas os números publicados foram calculados sobre pessoas. O indício está na

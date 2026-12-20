@@ -51,6 +51,7 @@ TCC_PNAD_Git/
 ├── baixar_microdados.R     # Etapa 0: download opcional dos ZIPs do IBGE
 ├── construir_bases.R       # Etapa 1: ZIP/TXT -> um Parquet por ano
 ├── run.R                   # Etapas 2 a 11: tabelas, figuras, mapas e painel
+├── conferir_focalizacao.R # Qual linha de pobreza reproduz a Tabela 4.2
 ├── replot.R                # Refaz tabelas e figuras nacionais sem microdados
 ├── config/config.R         # Caminhos, anos e especificações
 ├── R/
@@ -59,7 +60,7 @@ TCC_PNAD_Git/
 │   ├── 02_preparar_domicilios.R   # Harmonização, deflação e renda per capita
 │   ├── 03_decomposicao_gini.R     # Gini, concentração e progressividade
 │   ├── 04_variacao_gini.R         # Efeitos composição e concentração
-│   ├── 05_focalizacao.R           # PI, PE, NPI, NPE e IF (reconstruído)
+│   ├── 05_focalizacao.R           # PI, PE, NPI, NPE e IF
 │   ├── 06_controles.R             # Controles demográficos e educacionais
 │   ├── 07_painel.R                # Efeitos fixos, aleatórios e Hausman
 │   ├── 08_sensibilidade.R         # Cinelli e Hazlett (2020)
@@ -176,8 +177,9 @@ IF = \alpha\,(PI - PE) + (1-\alpha)\,(NPE - NPI), \qquad \alpha = 0{,}5
 Como $`PE = 1 - PI`$ e $`NPE = 1 - NPI`$, com $`\alpha = 0{,}5`$ o índice se reduz a
 $`PI - NPI`$.
 
-> O script original deste cálculo não estava no repositório. `R/05_focalizacao.R` foi
-> reescrito a partir do texto e precisa ser conferido com a Tabela 4.2.
+> O script original usa outra linha: 60% do **percentil 60** da renda sem o benefício, e
+> não 60% da mediana. A especificação `monografia` segue o script; a `corrigida`, o texto.
+> Veja a seção 3.6 das [notas](docs/NOTAS_DE_REPLICACAO.md).
 
 ### 6. Modelo em painel
 
@@ -250,6 +252,7 @@ diferença entre cada número calculado e o publicado.
 | Rubricas de renda até 2015 | incompletas | completas |
 | 4º trimestre de 2015 | sem renda fora do trabalho | com as rubricas novas |
 | Pensionistas e empregados domésticos | incluídos | excluídos |
+| Linha de pobreza da focalização | 60% do percentil 60 da renda sem BF, por ano | 60% da mediana da renda total, por ano |
 | Brasil como unidade do painel | sim (336 observações) | não (324) |
 | Renda do painel | transferências, sem aposentadorias | renda total, sem aposentadorias |
 
@@ -310,7 +313,8 @@ O conteúdo de cada arquivo está em [`resultados/README.md`](resultados/README.
 
 - **O pacote ainda não foi executado com os microdados reais.** Foi testado de ponta a
   ponta com dados fictícios, e as identidades foram conferidas nas tabelas publicadas.
-- **A focalização foi reconstruída** a partir do texto, sem o código original.
+- **A linha de pobreza do script difere da do texto**, e falta conferir qual delas
+  reproduz a Tabela 4.2 (`Rscript conferir_focalizacao.R`).
 - **O painel mede associações.** Os efeitos fixos não eliminam fatores que mudam no tempo
   dentro de cada UF, e o modelo não inclui efeitos de ano.
 - **O IF e a concentração vêm da mesma pesquisa que o Gini**, o que pode gerar correlação
